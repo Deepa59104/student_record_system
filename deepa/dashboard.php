@@ -22,45 +22,65 @@ $teacher_name = $_SESSION['teacher_name'] ?? 'Teacher';
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Plus Jakarta Sans', sans-serif; background: #0f0a1e; min-height: 100vh; position: relative; overflow-x: hidden; }
-        .bg-orb1 { position: fixed; width: 600px; height: 600px; border-radius: 50%; background: radial-gradient(circle, rgba(124,58,237,0.25) 0%, transparent 70%); top: -200px; left: -150px; pointer-events: none; }
-        .bg-orb2 { position: fixed; width: 500px; height: 500px; border-radius: 50%; background: radial-gradient(circle, rgba(168,85,247,0.15) 0%, transparent 70%); bottom: -150px; right: -100px; pointer-events: none; }
-        .bg-orb3 { position: fixed; width: 400px; height: 400px; border-radius: 50%; background: radial-gradient(circle, rgba(59,130,246,0.1) 0%, transparent 70%); top: 50%; left: 50%; transform: translate(-50%, -50%); pointer-events: none; }
-        .navbar { position: sticky; top: 0; z-index: 100; padding: 0 40px; height: 62px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.06); background: rgba(15,10,30,0.85); backdrop-filter: blur(14px); }
+
+        /* Light purple page background */
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: #f5f4ff; min-height: 100vh; position: relative; overflow-x: hidden; }
+
+        /* Navbar - white with subtle border */
+        .navbar { position: sticky; top: 0; z-index: 100; padding: 0 40px; height: 62px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #e0daf5; background: #ffffff; }
+
+        /* Brand logo and text */
         .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
-        .brand-logo { width: 40px; height: 40px; border-radius: 12px; background: linear-gradient(135deg, #7c3aed, #a855f7); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 800; color: white; box-shadow: 0 4px 20px rgba(124,58,237,0.5); }
-        .brand-text { color: white; font-size: 15px; font-weight: 700; letter-spacing: -0.3px; }
+        .brand-logo { width: 40px; height: 40px; border-radius: 12px; background: linear-gradient(135deg, #7c3aed, #a855f7); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 800; color: white; box-shadow: 0 4px 16px rgba(124,58,237,0.25); }
+        .brand-text { color: #2d1f6e; font-size: 15px; font-weight: 700; letter-spacing: -0.3px; }
+
+        /* Nav links */
         .nav-links { display: flex; align-items: center; gap: 28px; }
-        .nav-links a { color: rgba(255,255,255,0.45); font-size: 13px; text-decoration: none; font-weight: 500; transition: color 0.2s; }
-        .nav-links a:hover { color: white; }
-        .nav-links a.active { color: #a855f7; }
+        .nav-links a { color: #7c6fa8; font-size: 13px; text-decoration: none; font-weight: 500; transition: color 0.2s; }
+        .nav-links a:hover { color: #2d1f6e; }
+        .nav-links a.active { color: #7c3aed; font-weight: 600; }
+
+        /* Main content area */
         .content { position: relative; z-index: 1; max-width: 1100px; margin: 0 auto; padding: 60px 32px; }
+
+        /* Page header */
         .page-header { margin-bottom: 52px; }
-        .page-title { font-size: 38px; font-weight: 800; color: white; letter-spacing: -1px; margin-bottom: 12px; line-height: 1.2; }
-        .page-title span { color: #a855f7; }
-        .page-sub { font-size: 15px; color: rgba(255,255,255,0.35); }
+        .page-title { font-size: 38px; font-weight: 800; color: #2d1f6e; letter-spacing: -1px; margin-bottom: 12px; line-height: 1.2; }
+        .page-title span { color: #7c3aed; }
+        .page-sub { font-size: 15px; color: #9b8ec4; }
+
+        /* Module cards grid */
         .modules-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-        .module-card { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07); border-radius: 20px; padding: 32px 24px; text-align: center; text-decoration: none; display: block; transition: all 0.3s ease; backdrop-filter: blur(10px); }
-        .module-card:hover { background: rgba(124,58,237,0.15); border-color: rgba(168,85,247,0.5); transform: translateY(-6px); box-shadow: 0 20px 40px rgba(124,58,237,0.2); }
+
+        /* Individual module card */
+        .module-card { background: #ffffff; border: 0.5px solid #e0daf5; border-radius: 20px; padding: 32px 24px; text-align: center; text-decoration: none; display: block; transition: all 0.3s ease; box-shadow: 0 2px 12px rgba(108,79,246,0.05); }
+        .module-card:hover { background: #f0ecff; border-color: #c9bff5; transform: translateY(-6px); box-shadow: 0 16px 40px rgba(124,58,237,0.12); }
+
+        /* Card icon */
         .card-icon { width: 68px; height: 68px; border-radius: 18px; display: flex; align-items: center; justify-content: center; margin: 0 auto 18px; font-size: 30px; transition: transform 0.3s; }
         .module-card:hover .card-icon { transform: scale(1.1); }
-        .icon-t { background: rgba(124,58,237,0.2); }
-        .icon-s { background: rgba(59,130,246,0.2); }
-        .icon-c { background: rgba(16,185,129,0.2); }
-        .icon-g { background: rgba(245,158,11,0.2); }
-        .icon-a { background: rgba(239,68,68,0.2); }
-        .card-name { font-size: 17px; font-weight: 600; color: white; margin-bottom: 8px; }
-        .card-desc { font-size: 13px; color: rgba(255,255,255,0.3); margin-bottom: 16px; }
-        .card-arrow { font-size: 18px; color: rgba(168,85,247,0.5); transition: all 0.3s; }
-        .module-card:hover .card-arrow { transform: translateX(6px); color: #a855f7; }
+
+        /* Icon background colours - soft tints */
+        .icon-t { background: #ede9ff; }
+        .icon-s { background: #e0f0ff; }
+        .icon-c { background: #e0f7f0; }
+        .icon-g { background: #fef3e0; }
+        .icon-a { background: #ffe8e8; }
+
+        /* Card name and description */
+        .card-name { font-size: 17px; font-weight: 600; color: #2d1f6e; margin-bottom: 8px; }
+        .card-desc { font-size: 13px; color: #9b8ec4; margin-bottom: 16px; }
+
+        /* Card arrow */
+        .card-arrow { font-size: 18px; color: #c9bff5; transition: all 0.3s; }
+        .module-card:hover .card-arrow { transform: translateX(6px); color: #7c3aed; }
+
+        /* Bottom row for Grades and Attendance */
         .bottom-row { display: flex; justify-content: center; gap: 20px; margin-top: 20px; }
         .bottom-row .module-card { width: calc(33.333% - 10px); }
     </style>
 </head>
 <body>
-    <div class="bg-orb1"></div>
-    <div class="bg-orb2"></div>
-    <div class="bg-orb3"></div>
     <nav class="navbar">
         <a class="brand" href="dashboard.php">
             <div class="brand-logo">E</div>
@@ -71,11 +91,13 @@ $teacher_name = $_SESSION['teacher_name'] ?? 'Teacher';
             <a href="../isha/logout.php">Logout</a>
         </div>
     </nav>
+
     <div class="content">
         <div class="page-header">
             <h1 class="page-title">Welcome to <span>Edu Team</span></h1>
             <p class="page-sub">Select a module below to manage your records</p>
         </div>
+
         <div class="modules-grid">
             <a href="../sita/teacher_list.php" class="module-card">
                 <div class="card-icon icon-t">👨‍🏫</div>
@@ -96,6 +118,7 @@ $teacher_name = $_SESSION['teacher_name'] ?? 'Teacher';
                 <div class="card-arrow">→</div>
             </a>
         </div>
+
         <div class="bottom-row">
             <a href="../binu/grade_list.php" class="module-card">
                 <div class="card-icon icon-g">📝</div>
