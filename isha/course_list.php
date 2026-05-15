@@ -155,8 +155,8 @@ th{text-align:left;padding:11px 16px;font-size:11px;font-weight:700;color:var(--
 td{padding:13px 16px;border-top:1px solid var(--border);color:var(--text-mid);vertical-align:middle}
 tbody tr:hover td{background:rgba(108,63,197,0.03)}
 
-.course-name{font-weight:700;color:var(--text-dark)}
-.desc-text{font-size:12px;color:var(--text-mid);line-height:1.4}
+.course-name{font-weight:700;color:var(--text-dark);display:block;margin-bottom:3px}
+.desc-text{font-size:11.5px;color:var(--text-light);line-height:1.4;margin-top:2px;max-width:280px}
 .code-badge{display:inline-block;padding:3px 10px;border-radius:6px;font-size:11px;font-weight:700;background:rgba(108,63,197,0.10);color:var(--purple);font-family:monospace}
 
 /* Duration badge */
@@ -275,9 +275,8 @@ tbody tr:hover td{background:rgba(108,63,197,0.03)}
             <thead>
                 <tr>
                     <th style="width:46px">ID</th>
-                    <th>Course Name</th>
+                    <th>Course Name & Description</th>
                     <th>Code</th>
-                    <th>Description</th>
                     <th>Duration</th>
                     <th>Enrolled Students</th>
                     <th>Status</th>
@@ -290,19 +289,13 @@ tbody tr:hover td{background:rgba(108,63,197,0.03)}
                     while($row = mysqli_fetch_assoc($result)): ?>
                 <tr>
                     <td><?php echo $row_num++; ?></td>
-                    <td><span class="course-name"><?php echo htmlspecialchars($row['course_name']); ?></span></td>
-                    <td><span class="code-badge"><?php echo htmlspecialchars($row['course_code'] ?? 'N/A'); ?></span></td>
-
-                    <!-- Description column -->
                     <td>
+                        <span class="course-name"><?php echo htmlspecialchars($row['course_name']); ?></span>
                         <?php if(!empty($row['description'])): ?>
-                            <span class="desc-text" title="<?php echo htmlspecialchars($row['description']); ?>">
-                                <?php echo htmlspecialchars(mb_strimwidth($row['description'], 0, 50, '...')); ?>
-                            </span>
-                        <?php else: ?>
-                            <span style="color:#ccc;font-size:12px">—</span>
+                            <div class="desc-text"><?php echo htmlspecialchars(mb_strimwidth($row['description'], 0, 80, '...')); ?></div>
                         <?php endif; ?>
                     </td>
+                    <td><span class="code-badge"><?php echo htmlspecialchars($row['course_code'] ?? 'N/A'); ?></span></td>
 
                     <!-- Duration weeks column -->
                     <td>
@@ -340,7 +333,7 @@ tbody tr:hover td{background:rgba(108,63,197,0.03)}
                     </td>
                 </tr>
                 <?php endwhile; else: ?>
-                    <tr><td colspan="8"><div class="empty-state">📚 No courses found</div></td></tr>
+                    <tr><td colspan="7"><div class="empty-state">📚 No courses found</div></td></tr>
                 <?php endif; ?>
             </tbody>
         </table>

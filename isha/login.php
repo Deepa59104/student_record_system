@@ -3,61 +3,37 @@
 // Developer: Isha | SRS-86
 // Project: Edu Team - Student Record System
 
-// Start the session to store teacher login data
 session_start();
 
-// If teacher is already logged in redirect to dashboard
 if(isset($_SESSION['teacher_id'])) {
     header('Location: ../deepa/dashboard.php');
     exit();
 }
 
-// Initialise error variable
 $error = '';
 
-// Handle form submission via POST
 if($_SERVER['REQUEST_METHOD'] === 'POST') {
-
-    // Connect to the MySQL database
     $conn = mysqli_connect('localhost', 'root', '', 'student_record_system');
-
-    // Stop script if database connection fails
     if(!$conn) die('Connection failed: ' . mysqli_connect_error());
 
-    // Get and clean email input - escape to prevent SQL injection
     $email    = trim(mysqli_real_escape_string($conn, $_POST['email'] ?? ''));
-
-    // Get password input
     $password = trim($_POST['password'] ?? '');
 
-    // Validate that both fields are filled in
     if(empty($email) || empty($password)) {
         $error = 'Please enter both email and password.';
     } else {
-
-        // Hash the password using MD5 to match stored password in database
         $hashed = md5($password);
-
-        // Query the teacher table - check email, hashed password and active status
         $query  = "SELECT * FROM teacher WHERE email='$email' AND password='$hashed' AND is_active=1";
         $result = mysqli_query($conn, $query);
 
-        // If a matching teacher is found log them in
         if($result && mysqli_num_rows($result) > 0) {
-
-            // Fetch the teacher's data from the database
             $teacher = mysqli_fetch_assoc($result);
-
-            // Store teacher details in session for use across all pages
             $_SESSION['teacher_id']    = $teacher['teacher_id'];
             $_SESSION['teacher_name']  = $teacher['first_name'] . ' ' . $teacher['last_name'];
             $_SESSION['teacher_email'] = $teacher['email'];
-
-            // Redirect to dashboard after successful login
             header('Location: ../deepa/dashboard.php');
             exit();
         } else {
-            // Show error if email or password is incorrect or account is inactive
             $error = 'Invalid email or password. Please try again.';
         }
     }
@@ -69,16 +45,13 @@ if($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login — Edu Team SRS</title>
-    <!-- Google Font -->
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
-        /* Reset default browser styles */
         *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
-        /* Main body - light purple background, centred content */
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
-            background: #f5f4ff;
+            background: #ede8ff;
             min-height: 100vh;
             display: flex;
             align-items: center;
@@ -88,174 +61,310 @@ if($_SERVER['REQUEST_METHOD'] === 'POST') {
             color: #2d1f6e;
         }
 
-        /* Login wrapper - centres the form */
+        #bgCanvas {
+            position: fixed; top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0; pointer-events: none;
+        }
+
+        .orb { position: fixed; border-radius: 50%; pointer-events: none; z-index: 0; }
+        .orb1 { width:500px; height:500px; top:-180px; left:-180px; background:radial-gradient(circle,rgba(168,85,247,0.18) 0%,transparent 70%); }
+        .orb2 { width:400px; height:400px; bottom:-150px; right:-150px; background:radial-gradient(circle,rgba(124,58,237,0.15) 0%,transparent 70%); }
+        .orb3 { width:300px; height:300px; top:40%; left:-100px; background:radial-gradient(circle,rgba(196,167,255,0.20) 0%,transparent 70%); }
+        .orb4 { width:280px; height:280px; top:20%; right:-80px; background:radial-gradient(circle,rgba(167,139,250,0.18) 0%,transparent 70%); }
+
         .login-wrap {
-            position: relative; z-index: 1;
-            width: 100%; max-width: 440px;
+            position: relative; z-index: 2;
+            width: 100%; max-width: 560px;
             padding: 32px;
         }
 
-        /* Logo and title section above the card */
-        .logo-section {
-            text-align: center;
-            margin-bottom: 36px;
-        }
+        /* ── Logo ── */
+        .logo-section { text-align: center; margin-bottom: 20px; }
 
-        /* Purple gradient logo square */
         .logo-icon {
-            width: 60px; height: 60px; border-radius: 16px;
+            width: 72px; height: 72px; border-radius: 20px;
             background: linear-gradient(135deg, #7c3aed, #a855f7);
             display: flex; align-items: center; justify-content: center;
-            font-size: 28px; font-weight: 800; color: white;
-            margin: 0 auto 16px;
-            box-shadow: 0 8px 32px rgba(124,58,237,0.3);
+            font-size: 32px; font-weight: 800; color: white;
+            margin: 0 auto 14px;
+            box-shadow: 0 10px 36px rgba(124,58,237,0.35);
+            animation: floatIcon 3s ease-in-out infinite;
         }
 
-        /* System title and subtitle */
-        .logo-title { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 6px; color: #2d1f6e; }
-        .logo-sub { font-size: 13px; color: #7c6fa8; }
+        @keyframes floatIcon {
+            0%,100% { transform: translateY(0); }
+            50%      { transform: translateY(-6px); }
+        }
 
-        /* Login form card - white background */
+        .logo-title { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; color: #2d1f6e; margin-bottom: 5px; }
+        .logo-sub   { font-size: 14px; color: #7c6fa8; }
+
+        /* ── About Edu Team description box ── */
+        .about-box {
+            background: rgba(255,255,255,0.65);
+            border: 1px solid rgba(124,58,237,0.15);
+            border-radius: 16px;
+            padding: 20px 24px;
+            margin-bottom: 16px;
+            backdrop-filter: blur(8px);
+            text-align: center;
+        }
+
+        .about-box .about-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #7c3aed;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .about-box .about-text {
+            font-size: 13px;
+            color: #5a4a8a;
+            line-height: 1.7;
+            margin-bottom: 14px;
+        }
+
+
+
+        /* ── Login card ── */
         .login-card {
-            background: #ffffff;
-            border: 0.5px solid #e0daf5;
-            border-radius: 20px;
-            padding: 32px;
-            box-shadow: 0 2px 16px rgba(108,79,246,0.07);
+            background: rgba(255,255,255,0.92);
+            border: 1px solid rgba(196,167,255,0.35);
+            border-radius: 24px;
+            padding: 46px;
+            box-shadow: 0 4px 24px rgba(124,58,237,0.10), 0 1px 0 rgba(255,255,255,0.9) inset;
+            backdrop-filter: blur(12px);
         }
 
-        /* Card heading and subtitle */
-        .card-title { font-size: 20px; font-weight: 700; margin-bottom: 6px; color: #2d1f6e; }
-        .card-sub { font-size: 13px; color: #7c6fa8; margin-bottom: 28px; }
+        .card-title { font-size: 22px; font-weight: 700; margin-bottom: 6px; color: #2d1f6e; }
+        .card-sub   { font-size: 14px; color: #7c6fa8; margin-bottom: 28px; }
 
-        /* Error alert box - shown when login fails */
         .alert-error {
             background: rgba(239,68,68,0.08);
             border: 1px solid rgba(239,68,68,0.25);
-            color: #dc2626;
-            padding: 12px 16px;
-            border-radius: 12px;
-            font-size: 13px;
-            margin-bottom: 20px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
+            color: #dc2626; padding: 12px 16px;
+            border-radius: 12px; font-size: 13px;
+            margin-bottom: 18px;
+            display: flex; align-items: center; gap: 8px;
         }
 
-        /* Spacing between form fields */
         .form-group { margin-bottom: 18px; }
 
-        /* Form field labels */
-        label { display: block; font-size: 13px; color: #4a3b8c; font-weight: 500; margin-bottom: 7px; }
+        label { display: block; font-size: 13px; color: #4a3b8c; font-weight: 600; margin-bottom: 8px; }
 
-        /* Input fields for email and password */
         input {
             width: 100%;
             background: #f5f2ff;
-            border: 1px solid #c9bff5;
-            border-radius: 10px;
-            padding: 12px 14px;
-            color: #2d1f6e;
-            font-size: 14px;
-            font-family: inherit;
-            outline: none;
-            transition: border-color 0.2s, box-shadow 0.2s;
+            border: 1.5px solid #d4c9f5;
+            border-radius: 12px;
+            padding: 14px 16px;
+            color: #2d1f6e; font-size: 15px;
+            font-family: inherit; outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+        }
+        input::placeholder { color: #a99dd4; }
+        input:focus {
+            border-color: rgba(124,58,237,0.6);
+            box-shadow: 0 0 0 3px rgba(124,58,237,0.09);
+            background: #fff;
         }
 
-        /* Placeholder text colour */
-        input::placeholder { color: #a99dd4; }
-
-        /* Purple glow border when input is focused */
-        input:focus { border-color: rgba(124,58,237,0.5); box-shadow: 0 0 0 3px rgba(124,58,237,0.08); }
-
-        /* Sign In button - purple gradient */
         .btn-login {
             width: 100%;
             background: linear-gradient(135deg, #7c3aed, #a855f7);
-            color: white;
-            border: none;
-            padding: 13px;
-            border-radius: 12px;
-            font-size: 15px;
-            font-weight: 600;
-            font-family: inherit;
-            cursor: pointer;
-            box-shadow: 0 4px 20px rgba(124,58,237,0.3);
-            transition: opacity 0.2s;
-            margin-top: 8px;
+            color: white; border: none;
+            padding: 15px; border-radius: 13px;
+            font-size: 16px; font-weight: 700; font-family: inherit;
+            cursor: pointer; letter-spacing: 0.02em;
+            box-shadow: 0 6px 24px rgba(124,58,237,0.35);
+            transition: opacity 0.2s, transform 0.15s;
+            margin-top: 10px;
         }
-        .btn-login:hover { opacity: 0.88; }
+        .btn-login:hover  { opacity: 0.88; transform: translateY(-1px); }
+        .btn-login:active { transform: translateY(0); }
 
-        /* Footer text below the card */
         .login-footer {
-            text-align: center;
-            margin-top: 24px;
-            font-size: 12px;
-            color: #9b8ec4;
+            text-align: center; margin-top: 22px;
+            font-size: 12px; color: #9b8ec4;
         }
-
-        /* Highlighted developer name in footer */
-        .login-footer span { color: #7c3aed; }
+        .login-footer span { color: #7c3aed; font-weight: 600; }
     </style>
 </head>
 <body>
 
-    <div class="login-wrap">
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="orb orb3"></div>
+<div class="orb orb4"></div>
+<canvas id="bgCanvas"></canvas>
 
-        <!-- Logo and system title -->
-        <div class="logo-section">
-            <div class="logo-icon">E</div>
-            <div class="logo-title">Edu Team</div>
-            <div class="logo-sub">Student Record System</div>
-        </div>
+<div class="login-wrap">
 
-        <!-- Login form card -->
-        <div class="login-card">
-            <h1 class="card-title">Welcome 👋</h1>
-            <p class="card-sub">Sign in to access your dashboard</p>
-
-            <!-- Error alert - shown if login fails -->
-            <?php if($error): ?>
-                <div class="alert-error">
-                    <!-- Warning icon -->
-                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <circle cx="12" cy="12" r="10"/>
-                        <line x1="12" y1="8" x2="12" y2="12"/>
-                        <line x1="12" y1="16" x2="12.01" y2="16"/>
-                    </svg>
-                    <!-- Error message from PHP -->
-                    <?php echo htmlspecialchars($error); ?>
-                </div>
-            <?php endif; ?>
-
-            <!-- Login form - submits via POST to login.php -->
-            <form method="POST" action="login.php">
-
-                <!-- Email input field -->
-                <div class="form-group">
-                    <label>Email Address</label>
-                    <input type="email" name="email"
-                           placeholder="your@email.com"
-                           value="<?php echo htmlspecialchars($_POST['email'] ?? ''); ?>"
-                           required autofocus>
-                </div>
-
-                <!-- Password input field -->
-                <div class="form-group">
-                    <label>Password</label>
-                    <input type="password" name="password"
-                           placeholder="Enter your password" required>
-                </div>
-
-                <!-- Submit button to sign in -->
-                <button type="submit" class="btn-login">Sign In →</button>
-            </form>
-        </div>
-
-        <!-- Footer with developer info -->
-        <div class="login-footer">
-            Developer: <span>Isha</span> | SRS-86 | Edu Team
-        </div>
+    <!-- Logo -->
+    <div class="logo-section">
+        <div class="logo-icon">E</div>
+        <div class="logo-title">Edu Team</div>
+        <div class="logo-sub">Student Record System</div>
     </div>
+
+    <!-- About Edu Team description -->
+    <div class="about-box">
+        <div class="about-title">🎓 About Edu Team</div>
+        <div class="about-text">
+            Edu Team is a modern Student Record System designed to help teachers
+            manage student profiles, courses, grades and attendance all in one place.
+            Built for simplicity, speed and accuracy — making education management easier every day.
+        </div>
+
+    </div>
+
+    <!-- Login card -->
+    <div class="login-card">
+        <h1 class="card-title">Welcome 👋</h1>
+        <p class="card-sub">Sign in to access your dashboard</p>
+
+        <?php if($error): ?>
+            <div class="alert-error">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="12" y1="8" x2="12" y2="12"/>
+                    <line x1="12" y1="16" x2="12.01" y2="16"/>
+                </svg>
+                <?php echo htmlspecialchars($error); ?>
+            </div>
+        <?php endif; ?>
+
+        <form method="POST" action="login.php">
+            <div class="form-group">
+                <label>Email Address</label>
+                <input type="email" name="email"
+                       placeholder="your@email.com"
+                       value="<?php echo htmlspecialchars($_POST['email'] ?? ''); ?>"
+                       required autofocus>
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" name="password"
+                       placeholder="Enter your password" required>
+            </div>
+            <button type="submit" class="btn-login">Sign In →</button>
+        </form>
+    </div>
+
+    <div class="login-footer">
+        Developer: <span>Isha</span> | SRS-86 | Edu Team
+    </div>
+</div>
+
+<script>
+const canvas = document.getElementById('bgCanvas');
+const ctx    = canvas.getContext('2d');
+let W, H;
+
+function resize(){ W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+function rand(a,b){ return a + Math.random()*(b-a); }
+function randInt(a,b){ return Math.floor(rand(a,b)); }
+
+function drawCap(x, y, size, angle, alpha) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(x, y); ctx.rotate(angle);
+    const s = size;
+    ctx.shadowColor = 'rgba(80,30,160,0.15)'; ctx.shadowBlur = 10;
+
+    ctx.fillStyle = '#9B5FDF';
+    ctx.beginPath();
+    ctx.moveTo(0,-s*0.38); ctx.lineTo(s*0.75,-s*0.18);
+    ctx.lineTo(0,0); ctx.lineTo(-s*0.75,-s*0.18);
+    ctx.closePath(); ctx.fill();
+
+    ctx.fillStyle = '#7B3FBF';
+    ctx.beginPath(); ctx.rect(-s*0.7,-s*0.18,s*1.4,s*0.18); ctx.fill();
+
+    ctx.fillStyle = '#7B3FBF';
+    ctx.beginPath(); ctx.ellipse(0,s*0.05,s*0.38,s*0.16,0,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#6B2FAF';
+    ctx.beginPath(); ctx.rect(-s*0.38,0,s*0.76,s*0.22); ctx.fill();
+    ctx.fillStyle = '#7B3FBF';
+    ctx.beginPath(); ctx.ellipse(0,s*0.22,s*0.38,s*0.14,0,0,Math.PI*2); ctx.fill();
+
+    ctx.fillStyle = '#FFD700';
+    ctx.beginPath(); ctx.arc(0,-s*0.38,s*0.07,0,Math.PI*2); ctx.fill();
+
+    ctx.strokeStyle='#FFD700'; ctx.lineWidth=s*0.04; ctx.lineCap='round';
+    ctx.beginPath();
+    ctx.moveTo(s*0.55,-s*0.25);
+    ctx.quadraticCurveTo(s*0.75,s*0.1,s*0.6,s*0.3);
+    ctx.stroke();
+
+    ctx.fillStyle='#FFD700';
+    ctx.beginPath(); ctx.ellipse(s*0.58,s*0.34,s*0.06,s*0.1,0.2,0,Math.PI*2); ctx.fill();
+    ctx.restore();
+}
+
+function drawConfetti(c){
+    ctx.save();
+    ctx.globalAlpha=c.alpha; ctx.translate(c.x,c.y); ctx.rotate(c.angle);
+    ctx.fillStyle=c.color;
+    if(c.dot){ ctx.beginPath(); ctx.arc(0,0,c.w/2,0,Math.PI*2); ctx.fill(); }
+    else { ctx.fillRect(-c.w/2,-c.h/2,c.w,c.h); }
+    ctx.restore();
+}
+
+const GOLD   = ['#FFD700','#FFC200','#FFE066','#DAA520','#F5C518'];
+const PURPLE = ['rgba(167,139,250,0.7)','rgba(196,167,255,0.6)','rgba(124,58,237,0.5)'];
+let caps=[], confetti=[];
+
+function makeCap(ry){
+    return { x:rand(0,W), y:ry?rand(-H,H*0.4):rand(-220,-40),
+        size:rand(32,70), angle:rand(-0.7,0.7),
+        vy:rand(0.2,0.65), vx:rand(-0.25,0.25),
+        spin:rand(-0.01,0.01), alpha:rand(0.55,0.92),
+        wobble:rand(0,Math.PI*2), wobbleSpeed:rand(0.008,0.022) };
+}
+
+function makeConf(ry){
+    const isGold = Math.random()>0.35;
+    return { x:rand(0,W), y:ry?rand(-H,H*0.6):rand(-120,-5),
+        w:rand(5,15), h:rand(3,8), dot:Math.random()>0.7,
+        angle:rand(0,Math.PI*2), vy:rand(0.35,1.1), vx:rand(-0.45,0.45),
+        spin:rand(-0.05,0.05), alpha:rand(0.3,0.85),
+        color: isGold?GOLD[randInt(0,GOLD.length)]:PURPLE[randInt(0,PURPLE.length)] };
+}
+
+function init(){
+    resize();
+    caps     = Array.from({length:35}, ()=>makeCap(true));
+    confetti = Array.from({length:120}, ()=>makeConf(true));
+}
+
+function animate(){
+    ctx.clearRect(0,0,W,H);
+    confetti.forEach(c=>{
+        drawConfetti(c);
+        c.y+=c.vy; c.x+=c.vx; c.angle+=c.spin;
+        if(c.y>H+20) Object.assign(c,makeConf(false));
+        if(c.x<-20) c.x=W+20;
+        if(c.x>W+20) c.x=-20;
+    });
+    caps.forEach(c=>{
+        c.wobble+=c.wobbleSpeed;
+        drawCap(c.x,c.y,c.size,c.angle+Math.sin(c.wobble)*0.9,c.alpha);
+        c.y+=c.vy; c.x+=c.vx; c.angle+=c.spin;
+        if(c.y>H+90) Object.assign(c,makeCap(false));
+        if(c.x<-90) c.x=W+90;
+        if(c.x>W+90) c.x=-90;
+    });
+    requestAnimationFrame(animate);
+}
+
+window.addEventListener('resize', resize);
+init();
+animate();
+</script>
+
 </body>
 </html>
