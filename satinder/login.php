@@ -9,11 +9,11 @@ if($_SERVER['REQUEST_METHOD'] == 'POST') {
     $username = $_POST['username'];
     $password = $_POST['password'];
 
-    // Check if credentials are correct
+    // Check if credentials match the hardcoded admin credentials
     if($username == 'satinder' && $password == 'sat123') {
         // Set session variable to mark user as logged in
         $_SESSION['logged_in'] = true;
-        // Redirect to dashboard page
+        // Redirect to dashboard page after successful login
         header('Location: dashboard.php');
         exit();
     } else {
@@ -27,10 +27,10 @@ if($_SERVER['REQUEST_METHOD'] == 'POST') {
 <head>
 <title>Attendance Login</title>
 <style>
-/* Reset default browser styles */
+/* Reset default browser styles and apply global font */
 * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
 
-/* Full height background */
+/* Full height purple-tinted background with vertical flex layout */
 body {
     background: #f0eef6;
     display: flex;
@@ -38,7 +38,7 @@ body {
     min-height: 100vh;
 }
 
-/* Top navigation bar */
+/* Top navigation bar — dark purple */
 .navbar {
     background: #4a2c6e;
     padding: 15px 30px;
@@ -46,6 +46,7 @@ body {
     justify-content: space-between;
     align-items: center;
 }
+/* Brand/logo link on the left side of the navbar */
 .navbar .brand {
     color: white;
     font-size: 20px;
@@ -55,6 +56,7 @@ body {
     gap: 10px;
     text-decoration: none;
 }
+/* Circular icon badge next to the brand name */
 .navbar .brand span {
     background: white;
     color: #4a2c6e;
@@ -67,9 +69,10 @@ body {
     font-size: 16px;
     font-weight: bold;
 }
+/* System name label on the right side of the navbar */
 .navbar .system-label { color: #ccc; font-size: 14px; }
 
-/* Center the login form on the page */
+/* Flexbox wrapper that vertically and horizontally centers the login card */
 .page-center {
     flex: 1;
     display: flex;
@@ -79,7 +82,7 @@ body {
     padding: 40px 20px;
 }
 
-/* Circular avatar icon */
+/* Circular graduation cap avatar above the login heading */
 .avatar {
     background: #4a2c6e;
     color: white;
@@ -93,11 +96,11 @@ body {
     margin-bottom: 20px;
 }
 
-/* Page heading styles */
+/* Main heading and subtitle above the login card */
 .page-title { font-size: 28px; font-weight: bold; color: #2d2d2d; margin-bottom: 6px; }
 .page-subtitle { color: #888; font-size: 14px; margin-bottom: 30px; }
 
-/* White login card */
+/* White rounded card that wraps the login form */
 .card {
     background: white;
     border-radius: 12px;
@@ -107,7 +110,7 @@ body {
     box-shadow: 0 4px 16px rgba(0,0,0,0.08);
 }
 
-/* Form label styles */
+/* Bold label above each input field */
 label {
     display: block;
     font-size: 13px;
@@ -116,10 +119,12 @@ label {
     margin-bottom: 6px;
     margin-top: 18px;
 }
+/* Remove top margin from the very first label */
 label:first-of-type { margin-top: 0; }
 
-/* Input field wrapper with icon */
+/* Relative wrapper to position the icon inside the input */
 .input-wrap { position: relative; }
+/* Emoji icon absolutely positioned on the left inside the input */
 .input-wrap .icon {
     position: absolute;
     left: 12px;
@@ -128,6 +133,7 @@ label:first-of-type { margin-top: 0; }
     color: #aaa;
     font-size: 15px;
 }
+/* Input field with left padding to make room for the icon */
 .input-wrap input {
     width: 100%;
     padding: 11px 12px 11px 36px;
@@ -138,10 +144,10 @@ label:first-of-type { margin-top: 0; }
     outline: none;
     transition: border 0.2s;
 }
-/* Highlight input on focus */
+/* Purple border highlight when the input is focused */
 .input-wrap input:focus { border-color: #4a2c6e; }
 
-/* Login submit button */
+/* Full-width purple sign-in button */
 .btn-login {
     width: 100%;
     margin-top: 24px;
@@ -159,9 +165,10 @@ label:first-of-type { margin-top: 0; }
     justify-content: center;
     gap: 8px;
 }
+/* Darker purple on hover for visual feedback */
 .btn-login:hover { background: #3a1f58; }
 
-/* Error message box */
+/* Red-tinted error message box shown on failed login */
 .error {
     background: #ffe5e5;
     color: #c0392b;
@@ -173,7 +180,7 @@ label:first-of-type { margin-top: 0; }
     text-align: center;
 }
 
-/* Credentials hint box at the bottom */
+/* Light purple hint box showing demo credentials at the bottom of the card */
 .hint {
     margin-top: 20px;
     background: #f5f3fb;
@@ -188,7 +195,7 @@ label:first-of-type { margin-top: 0; }
 </head>
 <body>
 
-<!-- Top navigation bar -->
+<!-- Top navigation bar with brand logo and system label -->
 <nav class="navbar">
     <a class="brand" href="#">
         <span>🎓</span> EduTeam
@@ -196,35 +203,38 @@ label:first-of-type { margin-top: 0; }
     <span class="system-label">Student Record System</span>
 </nav>
 
-<!-- Centered login form -->
+<!-- Centered login form section -->
 <div class="page-center">
+    <!-- Circular avatar icon above the heading -->
     <div class="avatar">🎓</div>
     <div class="page-title">Attendance Portal</div>
     <div class="page-subtitle">Sign in to access your attendance dashboard</div>
 
     <div class="card">
-        <!-- Show error message if login failed -->
+        <!-- Show error message if login failed on previous submission -->
         <?php if(isset($error)) echo "<div class='error'>$error</div>"; ?>
 
-        <!-- Login form submits to same page via POST -->
+        <!-- Login form — submits to the same page via POST -->
         <form method="POST">
             <label>Username</label>
+            <!-- Username input with user icon inside the field -->
             <div class="input-wrap">
                 <span class="icon">👤</span>
                 <input type="text" name="username" placeholder="Enter your username" required>
             </div>
 
             <label>Password</label>
+            <!-- Password input with lock icon inside the field -->
             <div class="input-wrap">
                 <span class="icon">🔒</span>
                 <input type="password" name="password" placeholder="Enter your password" required>
             </div>
 
-            <!-- Submit button -->
+            <!-- Submit button to sign in -->
             <button type="submit" class="btn-login">➜ &nbsp;Sign In</button>
         </form>
 
-        <!-- Show test credentials for demo -->
+        <!-- Demo credentials hint shown below the form for testing purposes -->
         <div class="hint">
             ℹ️ &nbsp;<strong>Credentials:</strong><br>
             Username: <strong>satinder</strong> &nbsp;/&nbsp; Password: <strong>sat123</strong>
