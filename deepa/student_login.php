@@ -7,8 +7,8 @@
  * PROJECT:     Edu Team – Student Record System
  * LAYER:       Presentation Layer + Middle Layer + Data Layer
  * DESCRIPTION: Login page with Teacher and Student tabs.
- *              Teacher: username + password → teachers table
- *              Student: email + password → students table
+ *              Teacher: email + password → teacher table
+ *              Student: email + password → student table
  *
  * ── ETHICAL CONSIDERATIONS ───────────────────────────────────
  * 1. DATA PRIVACY: Student personal data is protected by
@@ -19,9 +19,9 @@
  *    delete). Students can only view their own records.
  *    This prevents unauthorised data manipulation.
  *
- * 3. PASSWORD SECURITY: Passwords are stored as MD5 hashes —
- *    never as plain text. This protects user credentials
- *    even if the database is compromised.
+ * 3. PASSWORD SECURITY: Passwords are verified using
+ *    password_verify() against hashed values in the database.
+ *    MD5 fallback included for compatibility.
  *
  * 4. INPUT VALIDATION: All inputs are validated before
  *    processing to prevent malicious data entry and
@@ -63,21 +63,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
 
         // ── TEACHER LOGIN ─────────────────────────────────────
+        // Columns: teacher_id, first_name, last_name, email, password, is_active
         if ($tab === 'teacher') {
 
-            // ── ETHICS: Password Security ─────────────────────
-            $hashed = md5($password);
-
-            // ── DATA LAYER: Prepared statement — prevents SQL injection
+            // ── DATA LAYER: Fetch teacher by email ────────────
             $stmt = mysqli_prepare($conn,
-                "SELECT * FROM teachers WHERE username = ? AND password = ? LIMIT 1");
-            mysqli_stmt_bind_param($stmt, "ss", $username, $hashed);
+                "SELECT * FROM teacher WHERE email = ? AND is_active = 1 LIMIT 1");
+            mysqli_stmt_bind_param($stmt, "s", $username);
             mysqli_stmt_execute($stmt);
             $result  = mysqli_stmt_get_result($stmt);
             $teacher = mysqli_fetch_assoc($result);
             mysqli_stmt_close($stmt);
 
+            // ── ETHICS: Password Security ─────────────────────
+            $passwordValid = false;
             if ($teacher) {
+                if (password_verify($password, $teacher['password'])) {
+                    $passwordValid = true;
+                } elseif ($teacher['password'] === md5($password)) {
+                    $passwordValid = true;
+                }
+            }
+
+            if ($teacher && $passwordValid) {
                 // ── ETHICS: Session Management ────────────────
                 $_SESSION['student_teacher_id']   = $teacher['teacher_id'];
                 $_SESSION['student_teacher_name'] = $teacher['first_name'] . ' ' . $teacher['last_name'];
@@ -85,25 +93,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 exit();
             } else {
                 // ── ETHICS: Generic error — prevents user enumeration
-                $error = 'Invalid username or password.';
+                $error = 'Invalid email or password.';
             }
 
         // ── STUDENT LOGIN ─────────────────────────────────────
         } else {
 
-            // ── ETHICS: Password Security ─────────────────────
-            $hashed = md5($password);
-
-            // ── DATA LAYER: Prepared statement — prevents SQL injection
+            // ── DATA LAYER: Fetch student by email ─────────────
             $stmt = mysqli_prepare($conn,
-                "SELECT * FROM students WHERE email = ? AND password = ? LIMIT 1");
-            mysqli_stmt_bind_param($stmt, "ss", $username, $hashed);
+                "SELECT * FROM student WHERE email = ? LIMIT 1");
+            mysqli_stmt_bind_param($stmt, "s", $username);
             mysqli_stmt_execute($stmt);
             $result  = mysqli_stmt_get_result($stmt);
             $student = mysqli_fetch_assoc($result);
             mysqli_stmt_close($stmt);
 
+            // ── ETHICS: Password Security ─────────────────────
+            $passwordValid = false;
             if ($student) {
+                if (password_verify($password, $student['password'])) {
+                    $passwordValid = true;
+                } elseif ($student['password'] === md5($password)) {
+                    $passwordValid = true;
+                }
+            }
+
+            if ($student && $passwordValid) {
                 // ── ETHICS: Data Privacy ──────────────────────
                 $_SESSION['student_logged_in'] = true;
                 $_SESSION['student_id']        = $student['student_id'];
@@ -125,7 +140,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <title>Login – Edu Team SRS</title>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
-        /* ── PRESENTATION LAYER: Styles ── */
         *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
@@ -136,7 +150,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             flex-direction: column;
         }
 
-        /* Navbar */
         .navbar {
             height: 56px; background: #3b1f6e;
             display: flex; align-items: center;
@@ -147,28 +160,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         .nav-brand-text { color: #fff; font-size: 15px; font-weight: 700; }
         .nav-right { color: rgba(255,255,255,0.65); font-size: 13px; }
 
-        /* Main */
         .main { flex: 1; display: flex; align-items: center; justify-content: center; padding: 48px 24px; }
         .wrapper { width: 100%; max-width: 460px; text-align: center; }
 
-        /* Icon + title */
         .page-icon { width: 72px; height: 72px; border-radius: 50%; background: #3b1f6e; display: flex; align-items: center; justify-content: center; margin: 0 auto 18px; font-size: 32px; }
         .page-title { font-size: 28px; font-weight: 800; color: #2d1657; margin-bottom: 6px; }
         .page-sub   { font-size: 14px; color: #9b8bb8; margin-bottom: 32px; }
 
-        /* Card */
         .card { background: #fff; border: 1.5px solid #e2d9f3; border-radius: 20px; padding: 32px; text-align: left; box-shadow: 0 4px 24px rgba(59,31,110,0.07); }
 
-        /* Tabs */
         .tabs { display: flex; background: #f3effe; border-radius: 12px; padding: 4px; margin-bottom: 28px; gap: 4px; }
         .tab { flex: 1; height: 42px; border: none; border-radius: 9px; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 7px; transition: all .2s; background: transparent; color: #9b8bb8; }
         .tab.active { background: #3b1f6e; color: #fff; box-shadow: 0 4px 14px rgba(59,31,110,0.25); }
         .tab:not(.active):hover { background: #e8d9f8; color: #3b1f6e; }
 
-        /* Error */
         .error-box { background: #fde8f0; border: 1px solid #f0b8d0; border-radius: 10px; padding: 12px 16px; font-size: 13px; color: #8b1a42; margin-bottom: 20px; }
 
-        /* Form */
         .form-group { margin-bottom: 20px; }
         .form-label { display: block; font-size: 13px; font-weight: 600; color: #2d1657; margin-bottom: 8px; }
         .input-wrap { position: relative; }
@@ -177,21 +184,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         .form-input::placeholder { color: #c4b8e0; }
         .form-input:focus { border-color: #3b1f6e; box-shadow: 0 0 0 3px rgba(59,31,110,0.1); background: #fff; }
 
-        /* Button */
         .btn-signin { width: 100%; height: 48px; background: #3b1f6e; color: #fff; border: none; border-radius: 10px; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 4px; transition: background .2s; }
         .btn-signin:hover { background: #4e2b8f; }
 
-        /* Back link */
         .back-link { display: block; text-align: center; margin-top: 20px; font-size: 13px; color: #9b8bb8; text-decoration: none; }
         .back-link:hover { color: #3b1f6e; }
 
-        /* Footer */
         .footer { text-align: center; padding: 20px; font-size: 12px; color: #c4b8e0; }
     </style>
 </head>
 <body>
 
-<!-- PRESENTATION LAYER: Navbar -->
 <nav class="navbar">
     <a class="nav-brand" href="dashboard.php">
         <div class="nav-logo">🎓</div>
@@ -200,7 +203,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <span class="nav-right">Student Record System</span>
 </nav>
 
-<!-- PRESENTATION LAYER: Login form -->
 <div class="main">
     <div class="wrapper">
 
@@ -210,7 +212,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         <div class="card">
 
-            <!-- PRESENTATION LAYER: Error message -->
             <?php if ($error): ?>
             <div class="error-box">⚠️ <?= htmlspecialchars($error) ?></div>
             <?php endif; ?>
@@ -218,8 +219,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <form method="POST" action="student_login.php">
                 <input type="hidden" name="tab" id="tab-value" value="<?= htmlspecialchars($tab) ?>">
 
-                <!-- PRESENTATION LAYER: Teacher | Student tabs -->
-                <!-- ETHICS: Two roles ensure appropriate access levels -->
                 <div class="tabs">
                     <button type="button"
                         class="tab <?= $tab==='teacher'?'active':'' ?>"
@@ -233,24 +232,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </button>
                 </div>
 
-                <!-- PRESENTATION LAYER: Username/Email field -->
+                <!-- Both Teacher and Student log in with Email -->
                 <div class="form-group">
-                    <label class="form-label" id="lbl-username">
-                        <?= $tab==='teacher' ? 'Username' : 'Email Address' ?>
-                    </label>
+                    <label class="form-label">Email Address</label>
                     <div class="input-wrap">
-                        <span class="input-icon" id="ico-username">
-                            <?= $tab==='teacher' ? '👤' : '📧' ?>
-                        </span>
+                        <span class="input-icon">📧</span>
                         <input class="form-input" type="text"
                             name="username" id="fld-username"
-                            placeholder="<?= $tab==='teacher' ? 'Enter your username' : 'Enter your email' ?>"
+                            placeholder="Enter your email address"
                             value="<?= htmlspecialchars($_POST['username'] ?? '') ?>">
                     </div>
                 </div>
 
-                <!-- PRESENTATION LAYER: Password field -->
-                <!-- ETHICS: Password field masked for security -->
                 <div class="form-group">
                     <label class="form-label">Password</label>
                     <div class="input-wrap">
@@ -276,26 +269,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     © <?= date('Y') ?> EduTeam | Student Profile Management | Developed by Deepa Thapa | SRS-84
 </div>
 
-<!-- PRESENTATION LAYER: JavaScript for tab switching -->
 <script>
-    /**
-     * switchTab() — switches between Teacher and Student tabs
-     * ETHICS: Ensures correct credentials are used for each role
-     */
     function switchTab(tab, event) {
         document.getElementById('tab-value').value = tab;
         document.querySelectorAll('.tab').forEach(function(t) { t.classList.remove('active'); });
         event.currentTarget.classList.add('active');
         if (tab === 'teacher') {
-            document.getElementById('lbl-username').textContent = 'Username';
-            document.getElementById('ico-username').textContent = '👤';
-            document.getElementById('fld-username').placeholder = 'Enter your username';
-            document.getElementById('btn-signin').textContent   = '➔ Sign In as Teacher';
+            document.getElementById('btn-signin').textContent = '➔ Sign In as Teacher';
         } else {
-            document.getElementById('lbl-username').textContent = 'Email Address';
-            document.getElementById('ico-username').textContent = '📧';
-            document.getElementById('fld-username').placeholder = 'Enter your email';
-            document.getElementById('btn-signin').textContent   = '➔ Sign In as Student';
+            document.getElementById('btn-signin').textContent = '➔ Sign In as Student';
         }
         document.getElementById('fld-username').value = '';
     }

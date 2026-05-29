@@ -37,9 +37,6 @@ if($filter === 'inactive') $cq .= " AND is_active = 0";
 $total_filtered = (int)mysqli_fetch_assoc(mysqli_query($conn, $cq))['total'];
 $total_pages    = max(1, ceil($total_filtered / $per_page));
 
-// Main query - counts students linked to each course via student.course_id
-// duration_weeks column must exist in the course table:
-// ALTER TABLE course ADD COLUMN duration_weeks INT NULL;
 $query = "SELECT c.*,
     COALESCE(c.duration_weeks, 0) AS duration_weeks,
     COUNT(s.student_id) AS enrolled_students
@@ -67,7 +64,6 @@ function pageUrl($p,$s,$f){
 <style>
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
 
-/* Light theme matching the dashboard */
 :root {
     --purple:      #6C3FC5;
     --purple-nav:  #3B2069;
@@ -159,10 +155,8 @@ tbody tr:hover td{background:rgba(108,63,197,0.03)}
 .desc-text{font-size:11.5px;color:var(--text-light);line-height:1.4;margin-top:2px;max-width:280px}
 .code-badge{display:inline-block;padding:3px 10px;border-radius:6px;font-size:11px;font-weight:700;background:rgba(108,63,197,0.10);color:var(--purple);font-family:monospace}
 
-/* Duration badge */
 .duration-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:6px;font-size:11px;font-weight:600;background:rgba(59,130,246,0.10);color:var(--blue)}
 
-/* Enrolled students badge */
 .enrolled-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:600;background:rgba(5,150,105,0.10);color:var(--green)}
 .enrolled-badge.zero{background:rgba(156,163,175,0.12);color:#9ca3af}
 
@@ -213,6 +207,12 @@ tbody tr:hover td{background:rgba(108,63,197,0.03)}
         </div>
     </div>
 
+    <?php if(isset($_SESSION['flash_success'])): ?>
+        <div class="alert alert-success"><?php echo htmlspecialchars($_SESSION['flash_success']); unset($_SESSION['flash_success']); ?></div>
+    <?php endif; ?>
+    <?php if(isset($_SESSION['flash_error'])): ?>
+        <div class="alert alert-error"><?php echo htmlspecialchars($_SESSION['flash_error']); unset($_SESSION['flash_error']); ?></div>
+    <?php endif; ?>
     <?php if(isset($_GET['success'])): ?>
         <div class="alert alert-success"><?php echo htmlspecialchars($_GET['success']); ?></div>
     <?php endif; ?>
@@ -297,7 +297,6 @@ tbody tr:hover td{background:rgba(108,63,197,0.03)}
                     </td>
                     <td><span class="code-badge"><?php echo htmlspecialchars($row['course_code'] ?? 'N/A'); ?></span></td>
 
-                    <!-- Duration weeks column -->
                     <td>
                         <?php if(!empty($row['duration_weeks']) && $row['duration_weeks'] > 0): ?>
                             <span class="duration-badge">
@@ -308,7 +307,6 @@ tbody tr:hover td{background:rgba(108,63,197,0.03)}
                         <?php endif; ?>
                     </td>
 
-                    <!-- Enrolled students count -->
                     <td>
                         <?php $enrolled = (int)$row['enrolled_students']; ?>
                         <span class="enrolled-badge <?php echo $enrolled===0?'zero':''; ?>">
@@ -326,9 +324,8 @@ tbody tr:hover td{background:rgba(108,63,197,0.03)}
                     <td>
                         <div class="action-wrap">
                             <a href="edit_course.php?id=<?php echo $row['course_id']; ?>" class="btn-edit">Edit</a>
-                            <a href="delete_course.php?id=<?php echo $row['course_id']; ?>"
-                               class="btn-delete"
-                               onclick="return confirm('Delete <?php echo htmlspecialchars($row['course_name'],ENT_QUOTES); ?>?')">Delete</a>
+                            <!-- FIXED: removed onclick confirm, now goes directly to delete_course.php -->
+                            <a href="delete_course.php?id=<?php echo $row['course_id']; ?>" class="btn-delete">Delete</a>
                         </div>
                     </td>
                 </tr>

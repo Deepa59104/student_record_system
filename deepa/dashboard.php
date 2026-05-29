@@ -7,11 +7,9 @@
  * PROJECT:     Edu Team – Student Record System
  * LAYER:       Presentation Layer
  * DESCRIPTION: Main dashboard page showing all 5 modules.
- *              Students card links to student_login.php
  * ============================================================
  */
 
-// MIDDLE LAYER: Start session
 session_start();
 
 $teacher_name = $_SESSION['teacher_name'] ?? '';
@@ -70,13 +68,18 @@ $teacher_name = $_SESSION['teacher_name'] ?? '';
         .grid-bottom .card { width: calc(33.333% - 10px); }
 
         .card {
-            background: #fff; border: 1.5px solid #e2d9f3;
-            border-radius: 18px; padding: 36px 24px;
-            text-align: center; text-decoration: none; display: block;
+            background: #fff;
+            border: 1.5px solid #e2d9f3;
+            border-radius: 18px;
+            padding: 36px 24px;
+            text-align: center;
+            text-decoration: none;
+            display: block;
             transition: all .25s ease;
         }
         .card:hover {
-            background: #3b1f6e; border-color: #3b1f6e;
+            background: #3b1f6e;
+            border-color: #3b1f6e;
             transform: translateY(-6px);
             box-shadow: 0 20px 44px rgba(59,31,110,0.18);
         }
@@ -127,7 +130,7 @@ $teacher_name = $_SESSION['teacher_name'] ?? '';
             <p class="card-desc">Manage teacher records</p>
             <span class="card-arrow">→</span>
         </a>
-        <a href="student_login.php" class="card">
+        <a href="student_list.php" class="card">
             <div class="card-icon-wrap">👨‍🎓</div>
             <p class="card-name">Students</p>
             <p class="card-desc">Manage student profiles</p>
