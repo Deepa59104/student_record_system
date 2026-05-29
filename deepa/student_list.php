@@ -53,22 +53,38 @@ if ($is_teacher) {
     }
 }
 
-// DATA LAYER: Fetch students with teacher name JOIN
+// MIDDLE LAYER: Pagination
+$per_page    = 8;
+$page        = max(1, (int)($_GET['page'] ?? 1));
+
+// DATA LAYER: Total count for pagination
+$count_result = mysqli_query($conn, "SELECT COUNT(*) AS cnt FROM students s $where");
+$total        = mysqli_fetch_assoc($count_result)['cnt'];
+$total_pages  = max(1, (int)ceil($total / $per_page));
+$page         = min($page, $total_pages);
+$offset       = ($page - 1) * $per_page;
+
+// DATA LAYER: Fetch students with teacher name JOIN + LIMIT for pagination
 $sql = "SELECT s.student_id, s.full_name, s.email,
                s.course, s.teacher_id, s.enrolled_date,
                CONCAT(t.first_name, ' ', t.last_name) AS teacher_name
         FROM   students s
         LEFT JOIN teachers t ON s.teacher_id = t.teacher_id
         $where
-        ORDER BY s.student_id ASC";
+        ORDER BY s.student_id ASC
+        LIMIT $per_page OFFSET $offset";
 
 $result   = mysqli_query($conn, $sql);
 $students = $result ? mysqli_fetch_all($result, MYSQLI_ASSOC) : [];
+$showing  = count($students);
 
-// DATA LAYER: Total count (teacher sees all, student sees 1)
-$total_result = mysqli_query($conn, "SELECT COUNT(*) AS cnt FROM students");
-$total        = mysqli_fetch_assoc($total_result)['cnt'];
-$showing      = count($students);
+// Helper for pagination URLs
+function pageUrl($p, $s, $cf) {
+    $params = ['page' => $p];
+    if (!empty($s))  $params['search'] = $s;
+    if (!empty($cf)) $params['course_filter'] = $cf;
+    return 'student_list.php?' . http_build_query($params);
+}
 
 // MIDDLE LAYER: Course list for filter dropdown (teacher only)
 $course_result = mysqli_query($conn, "SELECT DISTINCT course FROM students ORDER BY course ASC");
@@ -81,7 +97,7 @@ $avatar_colors = ['#7c3aed','#3b82f6','#10b981','#f59e0b','#ef4444','#ec4899'];
 $student_grades = [];
 if ($is_student && !empty($students)) {
     $sid = (int)$_SESSION['student_id'];
-    $gr  = mysqli_query($conn, "SELECT * FROM grades WHERE student_id = $sid ORDER BY subject ASC");
+    $gr  = mysqli_query($conn, "SELECT * FROM grade WHERE student_id = $sid ORDER BY grade_id ASC");
     $student_grades = $gr ? mysqli_fetch_all($gr, MYSQLI_ASSOC) : [];
 }
 
@@ -244,6 +260,9 @@ function gradeColor($score) {
             <span class="role-badge role-student">🎓 Student</span>
         <?php endif; ?>
         <a href="dashboard.php">Dashboard</a>
+        <?php if ($is_student): ?>
+        <a href="change_password.php" style="color:rgba(255,255,255,0.65);font-size:13px;text-decoration:none;font-weight:500">🔒 Change Password</a>
+        <?php endif; ?>
         <a href="student_logout.php" class="danger">Logout</a>
     </div>
 </nav>
@@ -259,7 +278,7 @@ function gradeColor($score) {
         $parts    = explode(' ', $s['full_name']);
         $initials = strtoupper(substr($parts[0],0,1).(isset($parts[1])?substr($parts[1],0,1):''));
         $av_color = $avatar_colors[$s['student_id'] % count($avatar_colors)];
-        $avg = count($student_grades) > 0 ? round(array_sum(array_column($student_grades,'score'))/count($student_grades),1) : 0;
+        $avg = count($student_grades) > 0 ? round(array_sum(array_column($student_grades,'percentage'))/count($student_grades),1) : 0;
     ?>
     <!-- ── STUDENT VIEW — own profile + grades ── -->
     <div class="own-profile">
@@ -326,26 +345,26 @@ function gradeColor($score) {
                         <tr><td colspan="6" class="no-grades">No grades recorded yet.</td></tr>
                     <?php else: ?>
                         <?php foreach ($student_grades as $i => $g):
-                            $c = gradeColor($g['score']); ?>
+                            $c = gradeColor($g['percentage']); ?>
                         <tr>
                             <td><?= $i+1 ?></td>
-                            <td><strong><?= htmlspecialchars($g['subject']) ?></strong></td>
-                            <td><?= htmlspecialchars($g['semester']) ?></td>
+                            <td><strong><?= htmlspecialchars($g['course_id']) ?></strong></td>
+                            <td><?= $g['is_passed'] ? '<span style="color:#065f46;font-weight:600">Pass</span>' : '<span style="color:#dc2626;font-weight:600">Fail</span>' ?></td>
                             <td>
                                 <div class="score-wrap">
-                                    <strong><?= $g['score'] ?>%</strong>
+                                    <strong><?= $g['percentage'] ?>%</strong>
                                     <div class="score-bar-bg">
-                                        <div class="score-bar" style="width:<?= $g['score'] ?>%;background:<?= $c['color'] ?>"></div>
+                                        <div class="score-bar" style="width:<?= min($g['percentage'],100) ?>%;background:<?= $c['color'] ?>"></div>
                                     </div>
                                 </div>
                             </td>
                             <td>
                                 <span class="grade-badge"
                                     style="background:<?= $c['bg'] ?>;color:<?= $c['color'] ?>;border-color:<?= $c['border'] ?>">
-                                    <?= htmlspecialchars($g['grade_value']) ?>
+                                    <?= $g['percentage'] >= 85 ? 'A' : ($g['percentage'] >= 70 ? 'B' : ($g['percentage'] >= 55 ? 'C' : ($g['percentage'] >= 40 ? 'D' : 'F'))) ?>
                                 </span>
                             </td>
-                            <td><?= htmlspecialchars($g['remarks'] ?? '—') ?></td>
+                            <td><?= $g['percentage'] >= 50 ? 'Pass' : 'Fail' ?></td>
                         </tr>
                         <?php endforeach; ?>
                     <?php endif; ?>
@@ -381,7 +400,7 @@ function gradeColor($score) {
     <div class="stats">
         <div class="stat"><div class="stat-lbl">Total Students</div><div class="stat-val"><?= $total ?></div></div>
         <div class="stat"><div class="stat-lbl">Showing</div><div class="stat-val"><?= $showing ?></div></div>
-        <div class="stat"><div class="stat-lbl">Current Page</div><div class="stat-val">1 / 1</div></div>
+        <div class="stat"><div class="stat-lbl">Current Page</div><div class="stat-val"><?= $page ?> / <?= $total_pages ?></div></div>
     </div>
 
     <!-- Search -->
@@ -466,7 +485,22 @@ function gradeColor($score) {
             </tbody>
         </table>
         <div class="tbl-footer">
-            <span class="footer-info">Total: <?= $total ?> students</span>
+            <span class="footer-info">Total: <?= $total ?> students &nbsp;|&nbsp; Page <?= $page ?> of <?= $total_pages ?></span>
+            <?php if ($total_pages > 1): ?>
+            <div style="display:flex;gap:6px;align-items:center">
+                <a href="<?= pageUrl($page-1, $search, $course_filter) ?>"
+                   style="padding:6px 14px;background:<?= $page<=1?'#f3effe':'#3b1f6e' ?>;color:<?= $page<=1?'#9b8bb8':'white' ?>;border-radius:8px;font-size:13px;text-decoration:none;font-weight:500;pointer-events:<?= $page<=1?'none':'' ?>"
+                >← Prev</a>
+                <?php for($p=1;$p<=$total_pages;$p++): ?>
+                <a href="<?= pageUrl($p, $search, $course_filter) ?>"
+                   style="padding:6px 12px;background:<?= $p==$page?'#3b1f6e':'#f3effe' ?>;color:<?= $p==$page?'white':'#3b1f6e' ?>;border-radius:8px;font-size:13px;text-decoration:none;font-weight:<?= $p==$page?'700':'400' ?>"
+                ><?= $p ?></a>
+                <?php endfor; ?>
+                <a href="<?= pageUrl($page+1, $search, $course_filter) ?>"
+                   style="padding:6px 14px;background:<?= $page>=$total_pages?'#f3effe':'#3b1f6e' ?>;color:<?= $page>=$total_pages?'#9b8bb8':'white' ?>;border-radius:8px;font-size:13px;text-decoration:none;font-weight:500;pointer-events:<?= $page>=$total_pages?'none':'' ?>"
+                >Next →</a>
+            </div>
+            <?php endif; ?>
         </div>
     </div>
 

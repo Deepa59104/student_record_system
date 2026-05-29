@@ -95,6 +95,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $hashed = md5($password);
 
             // ── DATA LAYER: Prepared statement — prevents SQL injection
+            // Try students table first, then student table (compatibility)
             $stmt = mysqli_prepare($conn,
                 "SELECT * FROM students WHERE email = ? AND password = ? LIMIT 1");
             mysqli_stmt_bind_param($stmt, "ss", $username, $hashed);
@@ -102,6 +103,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $result  = mysqli_stmt_get_result($stmt);
             $student = mysqli_fetch_assoc($result);
             mysqli_stmt_close($stmt);
+
+            // If not found, try singular student table
+            if (!$student) {
+                $stmt2 = mysqli_prepare($conn,
+                    "SELECT *, student_id, full_name FROM student WHERE email = ? AND password = ? LIMIT 1");
+                if ($stmt2) {
+                    mysqli_stmt_bind_param($stmt2, "ss", $username, $hashed);
+                    mysqli_stmt_execute($stmt2);
+                    $result2 = mysqli_stmt_get_result($stmt2);
+                    $student = mysqli_fetch_assoc($result2);
+                    mysqli_stmt_close($stmt2);
+                }
+            }
 
             if ($student) {
                 // ── ETHICS: Data Privacy ──────────────────────
@@ -224,7 +238,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <button type="button"
                         class="tab <?= $tab==='teacher'?'active':'' ?>"
                         onclick="switchTab('teacher',event)">
-                        👨‍🏫 Teacher
+                        👨‍💼 Admin
                     </button>
                     <button type="button"
                         class="tab <?= $tab==='student'?'active':'' ?>"
@@ -261,7 +275,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 </div>
 
                 <button type="submit" class="btn-signin" id="btn-signin">
-                    <?= $tab==='teacher' ? '➔ Sign In as Teacher' : '➔ Sign In as Student' ?>
+                    <?= $tab==='teacher' ? '➔ Sign In as Admin' : '➔ Sign In as Student' ?>
                 </button>
 
             </form>
@@ -290,7 +304,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             document.getElementById('lbl-username').textContent = 'Username';
             document.getElementById('ico-username').textContent = '👤';
             document.getElementById('fld-username').placeholder = 'Enter your username';
-            document.getElementById('btn-signin').textContent   = '➔ Sign In as Teacher';
+            document.getElementById('btn-signin').textContent   = '➔ Sign In as Admin';
         } else {
             document.getElementById('lbl-username').textContent = 'Email Address';
             document.getElementById('ico-username').textContent = '📧';
