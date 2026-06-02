@@ -1,0 +1,57 @@
+==================================================================
+ ATTENDANCE MIDDLE-LAYER VALIDATION - TEST RESULTS
+ Component : Attendance Management
+ Developer : Satinder Singh Tanwar (SRS-87)
+ Module    : CTEC2713 - Agile Development Team Project
+ Run on    : 2026-06-02 22:33:52
+==================================================================
+
+
+--- Absence % (0-100) ---
+  [PASS] Extreme Min            data=-100               expected=Rejected (invalid)   actual=Rejected (invalid)
+  [PASS] Min -1                 data=-1                 expected=Rejected (invalid)   actual=Rejected (invalid)
+  [PASS] Min (Boundary)         data=0                  expected=Accepted (valid)     actual=Accepted (valid)
+  [PASS] Min +1                 data=1                  expected=Accepted (valid)     actual=Accepted (valid)
+  [PASS] Max -1                 data=99                 expected=Accepted (valid)     actual=Accepted (valid)
+  [PASS] Max (Boundary)         data=100                expected=Accepted (valid)     actual=Accepted (valid)
+  [PASS] Max +1                 data=101                expected=Rejected (invalid)   actual=Rejected (invalid)
+  [PASS] Mid                    data=50                 expected=Accepted (valid)     actual=Accepted (valid)
+  [PASS] Extreme Max            data=1000               expected=Rejected (invalid)   actual=Rejected (invalid)
+  [PASS] Invalid data type      data=abc                expected=Rejected (invalid)   actual=Rejected (invalid)
+  [PASS] Other (empty)          data="" (empty)         expected=Rejected (invalid)   actual=Rejected (invalid)
+
+--- Student Name (len 1-100) ---
+  [PASS] Extreme Min (0 chars)  data="" (empty)         expected=Rejected (invalid)   actual=Rejected (invalid)
+  [PASS] Min (Boundary, 1 char) data=A                  expected=Accepted (valid)     actual=Accepted (valid)
+  [PASS] Min +1 (2 chars)       data=Al                 expected=Accepted (valid)     actual=Accepted (valid)
+  [PASS] Mid (11 chars)         data=John Smith2        expected=Accepted (valid)     actual=Accepted (valid)
+  [PASS] Max (Boundary, 100)    data=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx expected=Accepted (valid)     actual=Accepted (valid)
+  [PASS] Max +1 (101 chars)     data=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx expected=Rejected (invalid)   actual=Rejected (invalid)
+  [PASS] Invalid (whitespace)   data=                   expected=Rejected (invalid)   actual=Rejected (invalid)
+
+--- Status (enum) ---
+  [PASS] Valid - Present        data=Present            expected=Accepted (valid)     actual=Accepted (valid)
+  [PASS] Valid - Absent         data=Absent             expected=Accepted (valid)     actual=Accepted (valid)
+  [PASS] Valid - Late           data=Late               expected=Accepted (valid)     actual=Accepted (valid)
+  [PASS] Invalid value          data=Holiday            expected=Rejected (invalid)   actual=Rejected (invalid)
+  [PASS] Invalid case           data=present            expected=Rejected (invalid)   actual=Rejected (invalid)
+  [PASS] Invalid (empty)        data="" (empty)         expected=Rejected (invalid)   actual=Rejected (invalid)
+
+--- Date (valid range) ---
+  [PASS] Min (Boundary)         data=2000-01-01         expected=Accepted (valid)     actual=Accepted (valid)
+  [PASS] Min -1 (too early)     data=1999-12-31         expected=Rejected (invalid)   actual=Rejected (invalid)
+  [PASS] Today (Max boundary)   data=2026-06-02         expected=Accepted (valid)     actual=Accepted (valid)
+  [PASS] Max +1 (future)        data=2026-06-03         expected=Rejected (invalid)   actual=Rejected (invalid)
+  [PASS] Invalid calendar       data=2025-02-30         expected=Rejected (invalid)   actual=Rejected (invalid)
+  [PASS] Invalid format         data=01/05/2025         expected=Rejected (invalid)   actual=Rejected (invalid)
+  [PASS] Invalid (empty)        data="" (empty)         expected=Rejected (invalid)   actual=Rejected (invalid)
+
+--- Warning (boolean) ---
+  [PASS] Valid 0                data=0                  expected=Accepted (valid)     actual=Accepted (valid)
+  [PASS] Valid 1                data=1                  expected=Accepted (valid)     actual=Accepted (valid)
+  [PASS] Invalid 2              data=2                  expected=Rejected (invalid)   actual=Rejected (invalid)
+  [PASS] Invalid string         data=no                 expected=Rejected (invalid)   actual=Rejected (invalid)
+
+------------------------------------------------------------------
+ TOTAL: 35   PASSED: 35   FAILED: 0   RESULT: ALL TESTS PASSED
+------------------------------------------------------------------

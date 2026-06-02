@@ -10,6 +10,9 @@ if(!isset($_SESSION['logged_in'])) {
 // Connect to the database
 include '../db.php';
 
+// Middle layer - business object used for server-side validation
+include 'Attendance.php';
+
 // Check if the form was submitted
 if($_SERVER['REQUEST_METHOD'] == 'POST') {
 
@@ -19,6 +22,19 @@ if($_SERVER['REQUEST_METHOD'] == 'POST') {
     $teacher_id      = $_POST['teacher_id'];
     $attendance_date = $_POST['attendance_date'];
     $status          = $_POST['status'];
+
+    // ── Middle-layer validation ──
+    // Build an Attendance object and validate its properties before
+    // touching the database (see Attendance::validate()).
+    $att        = new Attendance($_POST['student_name'], $status, $attendance_date, 0, 0);
+    $validation = $att->validate();
+    // Ignore properties not collected on this form (absence % / warning)
+    unset($validation['absence_percentage'], $validation['warning']);
+
+    if(!empty($validation)) {
+        // Show the first validation message and skip the insert
+        $error = "❌ " . reset($validation);
+    } else {
 
     // Check if student already exists in the database by matching their name
     $s = mysqli_fetch_assoc(mysqli_query($conn,
@@ -50,6 +66,7 @@ if($_SERVER['REQUEST_METHOD'] == 'POST') {
     } else {
         $error = "❌ Error: " . mysqli_error($conn);
     }
+    } // end of validation else-block
 }
 
 // Fetch all teachers from the database to populate the dropdown, ordered by name
