@@ -1,0 +1,36 @@
+Student Validator
+ [x] FullName extremeMin emptyString fails
+ [x] FullName minMinus1 oneChar fails
+ [x] FullName minBoundary twoChars passes
+ [x] FullName minPlus1 threeChars passes
+ [x] FullName mid 26chars passes
+ [x] FullName maxMinus1 49chars passes
+ [x] FullName maxBoundary 50chars passes
+ [x] FullName maxPlus1 51chars fails
+ [x] FullName extremeMax 200chars fails
+ [x] FullName invalidType integer fails
+ [x] FullName invalidType null fails
+ [x] FullName otherTest stringWithNumbers passes
+ [x] Email extremeMin emptyString fails
+ [x] Email minBoundary shortestValidEmail passes
+ [x] Email mid normalEmail passes
+ [x] Email maxBoundary 100chars passes
+ [x] Email maxPlus1 101chars fails
+ [x] Email extremeMax 200chars fails
+ [x] Email invalidType integer fails
+ [x] Email invalidType null fails
+ [x] Email invalidFormat noAtSymbol fails
+ [x] Email otherTest missingDomain fails
+ [x] Date extremeMin emptyString fails
+ [x] Date minMinus1 year1999 fails
+ [x] Date minBoundary year2000 passes
+ [x] Date minPlus1 passes
+ [x] Date mid passes
+ [x] Date maxMinus1 passes
+ [x] Date maxBoundary year2099 passes
+ [x] Date maxPlus1 year2100 fails
+ [x] Date extremeMax year9999 fails
+ [x] Date invalidType null fails
+ [x] Date invalidFormat wrongFormat fails
+ [x] Date otherTest nonExistentDate fails
+

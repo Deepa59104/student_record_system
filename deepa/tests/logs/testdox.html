@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8"/>
+        <title>Test Documentation</title>
+        <style>
+            body {
+                text-rendering: optimizeLegibility;
+                font-family: Source SansSerif Pro, Arial, sans-serif;
+                font-variant-ligatures: common-ligatures;
+                font-kerning: normal;
+                margin-left: 2rem;
+                background-color: #fff;
+                color: #000;
+            }
+
+            body > ul > li {
+                font-size: larger;
+            }
+
+            h2 {
+                font-size: larger;
+                text-decoration-line: underline;
+                text-decoration-thickness: 2px;
+                margin: 0;
+                padding: 0.5rem 0;
+            }
+
+            ul {
+                list-style: none;
+                margin: 0 0 2rem;
+                padding: 0 0 0 1rem;
+                text-indent: -1rem;
+            }
+
+            .success:before {
+                color: #4e9a06;
+                content: '✓';
+                padding-right: 0.5rem;
+            }
+
+            .defect {
+                color: #a40000;
+            }
+
+            .defect:before {
+                color: #a40000;
+                content: '✗';
+                padding-right: 0.5rem;
+            }
+        </style>
+    </head>
+    <body>
+        <h2>Student Validator</h2>
+        <ul>
+            <li class="success">FullName extremeMin emptyString fails</li>
+            <li class="success">FullName minMinus1 oneChar fails</li>
+            <li class="success">FullName minBoundary twoChars passes</li>
+            <li class="success">FullName minPlus1 threeChars passes</li>
+            <li class="success">FullName mid 26chars passes</li>
+            <li class="success">FullName maxMinus1 49chars passes</li>
+            <li class="success">FullName maxBoundary 50chars passes</li>
+            <li class="success">FullName maxPlus1 51chars fails</li>
+            <li class="success">FullName extremeMax 200chars fails</li>
+            <li class="success">FullName invalidType integer fails</li>
+            <li class="success">FullName invalidType null fails</li>
+            <li class="success">FullName otherTest stringWithNumbers passes</li>
+            <li class="success">Email extremeMin emptyString fails</li>
+            <li class="success">Email minBoundary shortestValidEmail passes</li>
+            <li class="success">Email mid normalEmail passes</li>
+            <li class="success">Email maxBoundary 100chars passes</li>
+            <li class="success">Email maxPlus1 101chars fails</li>
+            <li class="success">Email extremeMax 200chars fails</li>
+            <li class="success">Email invalidType integer fails</li>
+            <li class="success">Email invalidType null fails</li>
+            <li class="success">Email invalidFormat noAtSymbol fails</li>
+            <li class="success">Email otherTest missingDomain fails</li>
+            <li class="success">Date extremeMin emptyString fails</li>
+            <li class="success">Date minMinus1 year1999 fails</li>
+            <li class="success">Date minBoundary year2000 passes</li>
+            <li class="success">Date minPlus1 passes</li>
+            <li class="success">Date mid passes</li>
+            <li class="success">Date maxMinus1 passes</li>
+            <li class="success">Date maxBoundary year2099 passes</li>
+            <li class="success">Date maxPlus1 year2100 fails</li>
+            <li class="success">Date extremeMax year9999 fails</li>
+            <li class="success">Date invalidType null fails</li>
+            <li class="success">Date invalidFormat wrongFormat fails</li>
+            <li class="success">Date otherTest nonExistentDate fails</li>
+        </ul>
+    </body>
+</html>
